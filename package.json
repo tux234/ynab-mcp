@@ -1,0 +1,15 @@
+{
+  "name": "ynab-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for YNAB",
+  "type": "module",
+  "bin": {
+    "ynab-mcp": "src/index.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.25.1"
+  }
+}

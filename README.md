@@ -45,6 +45,8 @@ YNAB_ACCESS_TOKEN="your_pat" node src/index.js
 - `ynab_list_categories` (optional `budget_id`)
 - `ynab_list_payees` (optional `budget_id`)
 - `ynab_list_transactions` (optional `budget_id`, `since_date`, `type`, `last_knowledge_of_server`)
+- `ynab_list_budget_months` (optional `budget_id`, `last_knowledge_of_server`)
+- `ynab_get_budget_month` (requires `month`, optional `budget_id`)
 - `ynab_create_transaction` (requires `account_id`, `date`, and either `amount` or `amount_milliunits`)
 
 ## Environment variables

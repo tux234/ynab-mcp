@@ -155,6 +155,46 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
         },
       },
       {
+        name: "ynab_list_budget_months",
+        description:
+          "List budget months (month summaries) for a budget. Defaults to last-used or YNAB_DEFAULT_BUDGET_ID.",
+        inputSchema: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            budget_id: {
+              type: "string",
+              description: 'Budget id, or "last-used" / "default".',
+            },
+            last_knowledge_of_server: {
+              type: "integer",
+              description: "Return only entities changed since this server knowledge.",
+            },
+          },
+        },
+      },
+      {
+        name: "ynab_get_budget_month",
+        description:
+          "Get a single budget month (includes categories for that month).",
+        inputSchema: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            budget_id: {
+              type: "string",
+              description: 'Budget id, or "last-used" / "default".',
+            },
+            month: {
+              type: "string",
+              description:
+                "Budget month in YYYY-MM-01 format, or \"current\" for the current month.",
+            },
+          },
+          required: ["month"],
+        },
+      },
+      {
         name: "ynab_create_transaction",
         description:
           "Create a single transaction. Amount can be provided as amount (currency units) or amount_milliunits.",
@@ -291,6 +331,28 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
                 "last_knowledge_of_server",
               ),
             },
+          }),
+        );
+      case "ynab_list_budget_months":
+        return asTextResult(
+          await ynabRequest({
+            method: "GET",
+            path: `/budgets/${encodePathSegment(budgetId(args))}/months`,
+            query: {
+              last_knowledge_of_server: optionalInteger(
+                args,
+                "last_knowledge_of_server",
+              ),
+            },
+          }),
+        );
+      case "ynab_get_budget_month":
+        return asTextResult(
+          await ynabRequest({
+            method: "GET",
+            path: `/budgets/${encodePathSegment(budgetId(args))}/months/${encodePathSegment(
+              requiredMonth(args, "month"),
+            )}`,
           }),
         );
       case "ynab_create_transaction":
@@ -568,6 +630,19 @@ function optionalDate(obj, key) {
   }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
     throw new Error(`Expected ${key} to be a date in YYYY-MM-DD format.`);
+  }
+  return value;
+}
+
+function requiredMonth(obj, key) {
+  const value = requiredString(obj, key);
+  if (value === "current") {
+    return value;
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    throw new Error(
+      `Expected ${key} to be a date in YYYY-MM-DD format or \"current\".`,
+    );
   }
   return value;
 }

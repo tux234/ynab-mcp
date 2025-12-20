@@ -1,5 +1,7 @@
 # YNAB MCP Server (MVP)
 
+Unofficial and not supported by YNAB. This is a personal passion project.
+
 A minimal MCP server for the YNAB API focused on secure defaults and easy setup.
 
 ## Quick start
